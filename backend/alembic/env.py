@@ -5,10 +5,10 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from app import models  # noqa: F401
 from app.core.config import get_settings
 from app.core.database import Base
 
-# Import future domain models here so their tables are present in Base.metadata.
 target_metadata = Base.metadata
 
 
@@ -42,4 +42,7 @@ async def run_migrations_online() -> None:
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    asyncio.run(run_migrations_online())
+    if (connection := context.config.attributes.get("connection")) is not None:
+        do_run_migrations(connection)
+    else:
+        asyncio.run(run_migrations_online())

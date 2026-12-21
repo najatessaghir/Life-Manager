@@ -13,7 +13,11 @@ class Base(DeclarativeBase):
 
 class Database:
     def __init__(self, settings: Settings) -> None:
-        self.engine = create_async_engine(str(settings.database_url), pool_pre_ping=True)
+        self.engine = create_async_engine(
+            str(settings.database_url),
+            pool_pre_ping=True,
+            connect_args={"server_settings": {"timezone": "UTC"}},
+        )
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
 
