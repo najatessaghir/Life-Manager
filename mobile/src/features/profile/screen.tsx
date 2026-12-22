@@ -2,7 +2,8 @@ import { radii, sizing, space } from '@/constants/design-tokens';
 import { Switch, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Badge } from '@/components/ui/controls';
+import { Badge, SecondaryButton } from '@/components/ui/controls';
+import { useAuth } from '@/features/auth/provider';
 import { Card, ScreenContainer, SectionHeader, ui } from '@/components/ui/layout';
 import { mockProfile } from '@/features/demo/data';
 import { useDemo } from '@/features/demo/provider';
@@ -14,6 +15,7 @@ function ProfileSection({ title, values }: { title: string; values: string[] }) 
 }
 
 export default function ProfileScreen() {
+  const { user, logout } = useAuth();
   const { state, dispatch } = useDemo();
   const theme = useTheme();
   return <ScreenContainer title="Your own little corner." subtitle="Your priorities, preferences, and everyday rhythm.">
@@ -38,8 +40,9 @@ export default function ProfileScreen() {
       </Card>
       <Card><SectionHeader title="Privacy" /><ThemedText>Your day stays with you.</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">This preview uses sample data held in memory. Changes reset when you reload the app.</ThemedText></Card>
-      <Card><SectionHeader title="Account" /><Badge label="Local preview" />
-        <ThemedText type="small" themeColor="textSecondary">You’re exploring a sample profile. Sign-in and account management will come later.</ThemedText></Card>
+      <Card><SectionHeader title="Account" />
+        <ThemedText type="small" themeColor="textSecondary">{user?.email}</ThemedText>
+        <SecondaryButton label="Log out" onPress={logout} /></Card>
     </View></View>
   </ScreenContainer>;
 }

@@ -14,9 +14,13 @@ export async function apiRequest(path: string, options: RequestInit = {}): Promi
   }
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
-  const response = await fetch(`${getApiUrl()}${path}`, { ...options, headers });
-  if (!response.ok) {
-    throw new ApiError(response.status);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(`${getApiUrl()}${path}`, { signal: controller.signal, ...options, headers });
+    if (!response.ok) throw new ApiError(response.status);
+    return response.status === 204 ? undefined : await response.json();
+  } finally {
+    clearTimeout(timeout);
   }
-  return response.status === 204 ? undefined : response.json();
 }
