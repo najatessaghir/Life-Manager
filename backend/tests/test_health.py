@@ -1,3 +1,4 @@
+import secrets
 from collections.abc import Iterator
 
 import pytest
@@ -12,6 +13,7 @@ def client() -> Iterator[TestClient]:
     # Port 1 is deliberately unavailable: liveness must not require PostgreSQL.
     settings = Settings(
         _env_file=None,
+        jwt_secret=secrets.token_urlsafe(32),
         database_url="postgresql+asyncpg://test:test@127.0.0.1:1/test",
         cors_origins=["http://localhost:8081"],
     )
